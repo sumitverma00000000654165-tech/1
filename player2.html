@@ -700,6 +700,7 @@
   function loadInitialData() {
     const stored = localStorage.getItem('videoGallery_player2');
     if (stored) {
+    
       videosArray = JSON.parse(stored);
       videosArray = videosArray.map(v => ({ 
         ...v, 
