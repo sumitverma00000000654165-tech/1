@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Alpha · Direct Redirect to YouTube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.2s ease;
+      padding: 1.5rem 1.2rem 3rem;
+    }
+
+    body.dark {
+      background: #0b1120;
+      color: #e2e8f0;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo h1 {
+      font-weight: 600;
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    body.dark .logo h1 {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .theme-toggle {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 60px;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+      transition: all 0.2s;
+    }
+    body.dark .theme-toggle {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    .theme-toggle:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    body.dark .theme-toggle:hover {
+      background: #334155;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 2rem 1.8rem;
+    }
+
+    .video-card {
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.07), 0 8px 18px -6px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #f1f5f9;
+    }
+    body.dark .video-card {
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.4);
+    }
+    .video-card:hover {
+      box-shadow: 0 30px 45px -12px rgba(0, 35, 80, 0.15);
+    }
+
+    /* Thumbnail container — click redirects to YouTube */
+    .thumbnail-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* 16:9 */
+      background: #0f172a;
+      cursor: pointer;
+      overflow: hidden;
+      transition: opacity 0.2s;
+    }
+    .thumbnail-container:hover {
+      opacity: 0.92;
+    }
+    .thumbnail-container img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .thumbnail-container:hover img {
+      transform: scale(1.05);
+    }
+    .play-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70px;
+      height: 70px;
+      background: rgba(0,0,0,0.7);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      backdrop-filter: blur(2px);
+      z-index: 2;
+      pointer-events: none; /* so clicks pass to parent */
+    }
+    .play-button::after {
+      content: "▶";
+      font-size: 30px;
+      color: white;
+      margin-left: 4px;
+    }
+    .thumbnail-container:hover .play-button {
+      background: #ff0000;
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .video-title {
+      padding: 1.2rem 1.5rem 0.3rem;
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    body.dark .video-title {
+      color: #f0f4fe;
+    }
+
+    .cta-banner {
+      margin: 1rem 1.5rem 1.5rem;
+      padding: 1.2rem 1.4rem;
+      border-radius: 22px;
+      background: linear-gradient(105deg, #eef2ff 0%, #f8fafc 100%);
+      border: 1px solid #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      transition: background 0.2s, border-color 0.2s;
+      box-shadow: inset 0 1px 3px rgba(255,255,255,0.6), 0 6px 12px -6px rgba(0,0,0,0.08);
+    }
+    body.dark .cta-banner {
+      background: linear-gradient(105deg, #1e2a4a 0%, #172032 100%);
+      border-color: #2d3a5e;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 6px 14px -6px #00000060;
+    }
+
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+    .banner-content span {
+      font-size: 1rem;
+    }
+    body.dark .banner-content span {
+      color: #cbd5e1;
+    }
+
+    .cta-btn {
+      background: #1e293b;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.8rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 12px -6px rgba(0,0,0,0.2);
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      border: 1px solid #ffffff20;
+      letter-spacing: 0.3px;
+    }
+    body.dark .cta-btn {
+      background: #3b82f6;
+      color: white;
+      box-shadow: 0 6px 14px -6px #1e3a8a80;
+      border-color: #93c5fd30;
+    }
+    .cta-btn:hover {
+      background: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 22px -8px #0f172a60;
+    }
+    body.dark .cta-btn:hover {
+      background: #2563eb;
+      box-shadow: 0 14px 22px -8px #1e3a8a;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.8rem 2rem; }
+      .app-header { margin-bottom: 1.8rem; }
+      .logo h1 { font-size: 1.9rem; }
+      .video-grid { gap: 1.8rem; }
+      .cta-banner { margin: 0.8rem 1rem 1.2rem; padding: 1rem 1.2rem; }
+      .video-title { padding: 1rem 1.2rem 0.2rem; }
+      .play-button { width: 50px; height: 50px; }
+      .play-button::after { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="app-header">
+    <div class="logo">
+      <h1>Alpha </h1>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
+      <span>🌙</span> Dark / Light
+    </button>
+  </header>
+  <div id="videoGrid" class="video-grid"></div>
+</div>
+
+<script>
+  (function() {
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    if (localStorage.getItem('theme') === 'dark') body.classList.add('dark');
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // YouTube ID extraction (only for thumbnail fallback, not needed for redirect)
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const patterns = [
+        /youtube\.com\/live\/([^#&?]+)/,
+        /youtube\.com\/embed\/([^#&?]+)/,
+        /youtube\.com\/v\/([^#&?]+)/,
+        /youtube\.com\/watch\?v=([^#&?]+)/,
+        /youtu\.be\/([^#&?]+)/,
+        /youtube\.com\/shorts\/([^#&?]+)/
+      ];
+      for (let pattern of patterns) {
+        const match = url.match(pattern);
+        if (match && match[1]) return match[1].split('?')[0];
+      }
+      const generic = url.match(/([a-zA-Z0-9_-]{11})/);
+      return generic ? generic[1] : null;
+    }
+
+    // Get thumbnail: custom or YouTube fallback
+    function getThumbnailUrl(videoId, customUrl) {
+      if (customUrl && customUrl.trim() !== '') return customUrl;
+      return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+    }
+
+    // Video library (keep your existing data, custom thumbnails included)
+    const videoLibrary = [
+      { 
+        youtubeUrl: 'https://www.youtube.com/live/RRd64HyIqzc?si=QfPvtT5r67mZi54d', 
+        title: 'Class 1', 
+        bannerType: 'link', 
+        bannerText: '📘 Class Notes', 
+        actionUrl: '#', 
+        bannerExtra: 'Download resources',
+        thumbnailImage: './maxresdefault.jpg'
+      },
+      { 
+        youtubeUrl: 'https://www.youtube.com/live/bLZOeSHLm-g?si=8BvUB1PRNbpidb2G', 
+        title: 'Class 2', 
+        bannerType: 'link', 
+        bannerText: '📘 Class Notes', 
+        actionUrl: '#', 
+        bannerExtra: 'Download resources',
+        thumbnailImage: './maxresdefault.jpg'
+      },
+      
+
+    ];
+
+    const gridContainer = document.getElementById('videoGrid');
+
+    function buildVideoCard(videoData) {
+      const videoId = extractYouTubeId(videoData.youtubeUrl);
+      if (!videoId) {
+        console.error('Invalid YouTube URL:', videoData.youtubeUrl);
+        const errorCard = document.createElement('div');
+        errorCard.className = 'video-card';
+        errorCard.innerHTML = `<div class="video-title" style="color:red;">❌ Invalid URL: ${videoData.title}</div>`;
+        return errorCard;
+      }
+
+      const card = document.createElement('div');
+      card.className = 'video-card';
+
+      // --- Thumbnail section (click → redirect) ---
+      const thumbContainer = document.createElement('div');
+      thumbContainer.className = 'thumbnail-container';
+      
+      const img = document.createElement('img');
+      const thumbUrl = getThumbnailUrl(videoId, videoData.thumbnailImage);
+      img.src = thumbUrl;
+      img.alt = videoData.title || 'Video thumbnail';
+      // Fallback if custom or maxres fails
+      img.onerror = function() {
+        if (!this.src.includes('hqdefault')) {
+          this.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        }
+      };
+      
+      const playBtn = document.createElement('div');
+      playBtn.className = 'play-button';
+      
+      thumbContainer.appendChild(img);
+      thumbContainer.appendChild(playBtn);
+      
+      // DIRECT REDIRECT: when thumbnail is clicked, go to YouTube URL
+      thumbContainer.addEventListener('click', (e) => {
+        // Prevent any accidental interference with banner buttons
+        e.stopPropagation();
+        // Redirect to original YouTube video page (same tab)
+        window.location.href = videoData.youtubeUrl;
+      });
+      
+      card.appendChild(thumbContainer);
+      
+      // Title
+      if (videoData.title) {
+        const titleEl = document.createElement('div');
+        titleEl.className = 'video-title';
+        titleEl.textContent = videoData.title;
+        card.appendChild(titleEl);
+      }
+      
+      // Banner / CTA (unchanged)
+      const banner = document.createElement('div');
+      banner.className = 'cta-banner';
+      const bannerContent = document.createElement('div');
+      bannerContent.className = 'banner-content';
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'banner-icon';
+      iconSpan.textContent = videoData.bannerType === 'pdf' ? '📄' : '📌';
+      const textSpan = document.createElement('span');
+      textSpan.textContent = videoData.bannerExtra || (videoData.bannerType === 'pdf' ? 'PDF resource' : 'Class materials');
+      bannerContent.appendChild(iconSpan);
+      bannerContent.appendChild(textSpan);
+      const ctaLink = document.createElement('a');
+      ctaLink.className = 'cta-btn';
+      ctaLink.textContent = videoData.bannerText || (videoData.bannerType === 'pdf' ? '📄 View PDF' : 'View Class Notes');
+      ctaLink.href = videoData.actionUrl || '#';
+      ctaLink.target = '_blank';
+      ctaLink.rel = 'noopener noreferrer';
+      banner.appendChild(bannerContent);
+      banner.appendChild(ctaLink);
+      card.appendChild(banner);
+      
+      return card;
+    }
+
+    // Build all cards
+    videoLibrary.forEach(item => {
+      const card = buildVideoCard(item);
+      if (card) gridContainer.appendChild(card);
+    });
+  })();
+</script>
+</body>
+</html>
