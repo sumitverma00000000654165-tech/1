@@ -2,967 +2,547 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ALPHA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Stockflow · Video Library</title>
+  <!-- Google Fonts & modern smooth styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
     }
 
     body {
-      background: linear-gradient(145deg, #0a0c12 0%, #0f1117 100%);
-      color: #f1f3f9;
-      padding: 2rem 1.5rem;
-      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.2s ease;
+      padding: 1.5rem 1.2rem 3rem;
     }
 
-    .app-container {
+    /* Light / dark theme variables */
+    body.dark {
+      background: #0b1120;
+      color: #e2e8f0;
+    }
+
+    .container {
       max-width: 1440px;
       margin: 0 auto;
     }
 
-    .header {
+    /* Header */
+    .app-header {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 1.2rem;
+      justify-content: space-between;
       margin-bottom: 2.5rem;
-      background: rgba(18, 22, 32, 0.65);
-      backdrop-filter: blur(12px);
-      border-radius: 2rem;
-      padding: 1rem 2rem;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      flex-wrap: wrap;
+      gap: 1rem;
     }
 
     .logo h1 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #E0E7FF, #9F7AEA);
+      font-weight: 600;
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      letter-spacing: -0.3px;
+    }
+    body.dark .logo h1 {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
     }
 
-    .logo span {
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: #8b93b0;
-    }
-
-    .search-wrapper {
-      flex: 1;
-      max-width: 380px;
-    }
-
-    .search-bar {
-      width: 100%;
-      padding: 0.8rem 1.2rem;
-      background: rgba(28, 32, 46, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 2rem;
-      color: white;
+    .logo p {
       font-size: 0.95rem;
-      outline: none;
-      transition: all 0.2s ease;
-      backdrop-filter: blur(4px);
+      color: #475569;
+      margin-top: 4px;
+    }
+    body.dark .logo p {
+      color: #94a3b8;
     }
 
-    .search-bar:focus {
-      border-color: #9F7AEA;
-      background: #141824;
-      box-shadow: 0 0 0 3px rgba(159, 122, 234, 0.2);
-    }
-
-    .btn-add {
-      background: linear-gradient(105deg, #7c3aed, #a855f7);
-      border: none;
-      padding: 0.75rem 1.8rem;
-      border-radius: 2.5rem;
-      font-weight: 600;
+    .theme-toggle {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 60px;
+      padding: 0.5rem 1.2rem;
       font-size: 0.95rem;
-      color: white;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
       display: flex;
       align-items: center;
       gap: 8px;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s;
-      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.3);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+      transition: all 0.2s;
+    }
+    body.dark .theme-toggle {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    .theme-toggle:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    body.dark .theme-toggle:hover {
+      background: #334155;
     }
 
-    .btn-add:hover {
-      transform: scale(1.02);
-      background: linear-gradient(105deg, #8b5cf6, #c084fc);
-      box-shadow: 0 12px 22px rgba(124, 58, 237, 0.45);
-    }
-
-    .videos-grid {
+    /* ----- VIDEO GRID (section-based, no slider) ----- */
+    .video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 2rem;
-      margin-top: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 2rem 1.8rem;
     }
 
+    /* Each section = card */
     .video-card {
-      background: rgba(22, 26, 38, 0.75);
-      backdrop-filter: blur(8px);
-      border-radius: 1.5rem;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.07), 0 8px 18px -6px rgba(0, 0, 0, 0.05);
       overflow: hidden;
-      transition: all 0.25s ease-in-out;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
-    }
-
-    .video-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(159, 122, 234, 0.4);
-      box-shadow: 0 28px 36px -14px rgba(0, 0, 0, 0.6);
-      background: rgba(30, 35, 50, 0.85);
-    }
-
-    .thumbnail-wrapper {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      background: #0b0e16;
-    }
-
-    .thumbnail-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
-    .video-card:hover .thumbnail-img {
-      transform: scale(1.03);
-    }
-
-    .play-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.25s;
-      backdrop-filter: blur(2px);
-    }
-
-    .video-card:hover .play-overlay {
-      opacity: 1;
-    }
-
-    .play-icon {
-      background: rgba(255, 255, 255, 0.95);
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      color: #1e1a2f;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-      transition: 0.15s;
-    }
-
-    .play-icon:hover {
-      transform: scale(1.05);
-      background: white;
-    }
-
-    .card-content {
-      padding: 1rem 1rem 1.2rem;
-    }
-
-    .card-title {
-      font-weight: 700;
-      font-size: 1.2rem;
-      margin-bottom: 0.4rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-desc {
-      font-size: 0.8rem;
-      color: #b9c2d9;
-      margin-bottom: 0.75rem;
-      display: -webkit-box;
-       -webkit-line-clamp: 3;
-      line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .tag-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 1rem;
-    }
-
-    .tag {
-      background: rgba(159, 122, 234, 0.2);
-      padding: 0.2rem 0.65rem;
-      border-radius: 40px;
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: #cdb4ff;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding-top: 0.7rem;
-      margin-top: 0.2rem;
-      flex-wrap: wrap;
-    }
-
-    .action-btn {
-      background: none;
-      border: none;
-      font-size: 0.8rem;
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 30px;
-      transition: 0.1s;
-      color: #cad2ed;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-    }
-
-    .action-btn.notes-btn {
-      background: rgba(100, 108, 255, 0.25);
-      color: #c7d2fe;
-      font-size: 0.9rem;
-      padding: 8px 18px;
-      font-weight: 600;
-      border: 1px solid rgba(100, 108, 255, 0.5);
-    }
-
-    .action-btn.notes-btn:hover {
-      background: #4f46e5;
-      color: white;
-      transform: scale(1.02);
-    }
-
-    .action-btn.edit-btn:hover {
-      background: #2d3a5e;
-      color: #ffd966;
-    }
-
-    .action-btn.delete-btn:hover {
-      background: #3e2a3a;
-      color: #ff8a7a;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 4rem 2rem;
-      background: rgba(20, 24, 36, 0.6);
-      border-radius: 2rem;
-      backdrop-filter: blur(8px);
-    }
-
-    .empty-state h3 {
-      font-size: 1.8rem;
-      margin-bottom: 0.6rem;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(12px);
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-
-    .modal.active {
-      display: flex;
-    }
-
-    .modal-card {
-      background: #12161f;
-      border-radius: 2rem;
-      max-width: 600px;
-      width: 100%;
-      padding: 2rem;
-      box-shadow: 0 30px 50px rgba(0,0,0,0.6);
-      border: 1px solid rgba(255,255,255,0.1);
-      animation: fadeUp 0.2s ease;
-    }
-
-    .player-modal-card {
-      max-width: 1000px;
-      width: 95%;
-      background: #0b0e14;
-      padding: 1rem;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.2rem;
-    }
-
-    .close-modal {
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      cursor: pointer;
-      color: white;
-    }
-
-    .form-group {
-      margin-bottom: 1.2rem;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .form-group input, .form-group textarea {
-      width: 100%;
-      padding: 0.8rem;
-      background: #1a1f2c;
-      border: 1px solid #2e3548;
-      border-radius: 1rem;
-      color: white;
-      outline: none;
-    }
-
-    .form-group input:focus, .form-group textarea:focus {
-      border-color: #9F7AEA;
-    }
-
-    .btn-submit {
-      background: #7c3aed;
-      width: 100%;
-      padding: 0.8rem;
-      border: none;
-      border-radius: 2rem;
-      font-weight: bold;
-      font-size: 1rem;
-      color: white;
-      cursor: pointer;
-    }
-
-    .video-player-wrapper {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
-      border-radius: 1rem;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    video, iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      outline: none;
-    }
-
-    .player-error {
-      color: #ffb7b2;
-      background: #2a1a1f;
-      padding: 1.5rem;
-      text-align: center;
-      border-radius: 1rem;
-      font-size: 0.95rem;
-      width: 100%;
-      height: 100%;
+      transition: transform 0.2s, box-shadow 0.3s;
       display: flex;
       flex-direction: column;
+      border: 1px solid #f1f5f9;
+    }
+    body.dark .video-card {
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.4);
+    }
+    .video-card:hover {
+      box-shadow: 0 30px 45px -12px rgba(0, 35, 80, 0.15);
+    }
+
+    /* Video player wrapper — 16:9 */
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* 16:9 */
+      background: #0f172a;
+      border-radius: 0;
+    }
+    .player-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+    }
+
+    /* Video title (optional) */
+    .video-title {
+      padding: 1.2rem 1.5rem 0.3rem;
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    body.dark .video-title {
+      color: #f0f4fe;
+    }
+
+    /* ----- BANNER AREA (required, below video, CTA style) ----- */
+    .cta-banner {
+      margin: 1rem 1.5rem 1.5rem;
+      padding: 1.2rem 1.4rem;
+      border-radius: 22px;
+      background: linear-gradient(105deg, #eef2ff 0%, #f8fafc 100%);
+      border: 1px solid #e0e7ff;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      transition: background 0.2s, border-color 0.2s;
+      box-shadow: inset 0 1px 3px rgba(255,255,255,0.6), 0 6px 12px -6px rgba(0,0,0,0.08);
+    }
+    body.dark .cta-banner {
+      background: linear-gradient(105deg, #1e2a4a 0%, #172032 100%);
+      border-color: #2d3a5e;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 6px 14px -6px #00000060;
     }
 
-    .toast-message {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293bcc;
-      backdrop-filter: blur(12px);
+    /* Banner could have background image — optional via inline style */
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+    .banner-content span {
+      font-size: 1rem;
+    }
+    body.dark .banner-content span {
+      color: #cbd5e1;
+    }
+
+    /* CTA Button — hover effects, modern */
+    .cta-btn {
+      background: #1e293b;
       color: white;
-      padding: 10px 24px;
+      border: none;
+      padding: 0.75rem 1.8rem;
       border-radius: 60px;
-      font-size: 0.9rem;
-      z-index: 1200;
-      border-left: 5px solid #9F7AEA;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-      pointer-events: none;
-      transition: opacity 0.2s;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 12px -6px rgba(0,0,0,0.2);
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      border: 1px solid #ffffff20;
+      letter-spacing: 0.3px;
+    }
+    body.dark .cta-btn {
+      background: #3b82f6;
+      color: white;
+      box-shadow: 0 6px 14px -6px #1e3a8a80;
+      border-color: #93c5fd30;
+    }
+    .cta-btn:hover {
+      background: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 22px -8px #0f172a60;
+    }
+    body.dark .cta-btn:hover {
+      background: #2563eb;
+      box-shadow: 0 14px 22px -8px #1e3a8a;
+    }
+    .cta-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 6px 10px -4px #00000040;
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(15px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    /* Alternative banner style with image bg (we can add one via js if needed) */
+    .banner-icon {
+      font-size: 1.6rem;
+      line-height: 1;
     }
 
-    @media (max-width: 640px) {
-      body {
-        padding: 1rem;
-      }
-      .header {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .search-wrapper {
-        max-width: 100%;
-      }
-      .btn-add {
-        justify-content: center;
-      }
-      .card-actions {
-        justify-content: center;
-      }
-      .action-btn.notes-btn {
-        padding: 6px 14px;
-        font-size: 0.85rem;
-      }
+    /* Lazy load placeholder (smooth) */
+    .lazy-placeholder {
+      background: #1e293b;
+    }
+
+    /* Responsive fine-tuning */
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.8rem 2rem; }
+      .app-header { margin-bottom: 1.8rem; }
+      .logo h1 { font-size: 1.9rem; }
+      .video-grid { gap: 1.8rem; }
+      .cta-banner { margin: 0.8rem 1rem 1.2rem; padding: 1rem 1.2rem; }
+      .video-title { padding: 1rem 1.2rem 0.2rem; }
+    }
+
+    /* Footer note */
+    .footnote {
+      margin-top: 3.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      opacity: 0.7;
     }
   </style>
 </head>
 <body>
-
-<div class="app-container">
-  <div class="header">
+<div class="container">
+  <header class="app-header">
     <div class="logo">
-      <h1>Alpha<span> | secure video gallery</span></h1>
+    <h1>Alpha</h1>
+      <p></p>
     </div>
-    <div class="search-wrapper">
-      <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search by title, description, tags...">
-    </div>
-    <button class="btn-add" id="openAddModalBtn"></button>
-  </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
+      <span>🌙</span> Dark / Light
+    </button>
+  </header>
 
-  <div id="videosGrid" class="videos-grid">
-    <!-- dynamic cards injected -->
-  </div>
-</div>
-
-<!-- MODAL: Add / Edit video form -->
-<div id="formModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h2 id="formModalTitle">Video Details</h2>
-      <button class="close-modal" id="closeFormModalBtn">&times;</button>
-    </div>
-    <form id="videoForm">
-      <input type="hidden" id="videoId" value="">
-      <div class="form-group">
-        <label>🎬 Title *</label>
-        <input type="text" id="videoTitle" placeholder="Enter video title" required>
-      </div>
-      <div class="form-group">
-        <label>🔗 Video URL (YouTube / direct .mp4 or .webm) *</label>
-        <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4" required>
-        <small style="color:#8b93b0;">Supports YouTube, Vimeo, and direct MP4 links. No direct download links will be shown.</small>
-      </div>
-      <div class="form-group">
-        <label>🖼️ Thumbnail Image URL *</label>
-        <input type="url" id="thumbnailUrl" placeholder="https://example.com/thumb.jpg" required>
-      </div>
-      <div class="form-group">
-        <label>📝 Short Description *</label>
-        <textarea id="videoDesc" rows="2" placeholder="Brief description of the video..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>📔 Notes Link (custom URL for additional resources)</label>
-        <input type="url" id="notesLink" placeholder="https://example.com/notes-for-this-video">
-        <small style="color:#8b93b0;">Optional: link to slides, docs, or external notes</small>
-      </div>
-      <div class="form-group">
-        <label>🏷️ Tags (comma separated)</label>
-        <input type="text" id="videoTags" placeholder="cinematic, nature, tutorial">
-      </div>
-      <button type="submit" class="btn-submit">💾 Save Video</button>
-    </form>
-  </div>
-</div>
-
-<!-- MODAL: Video Player with NO direct link to source -->
-<div id="playerModal" class="modal">
-  <div class="modal-card player-modal-card">
-    <div class="modal-header">
-      <h3 id="playerModalTitle">Now Playing</h3>
-      <button class="close-modal" id="closePlayerBtn">&times;</button>
-    </div>
-    <div id="playerContainer" class="video-player-wrapper">
-      <!-- dynamic video / iframe with secure fallback (no direct link) -->
-    </div>
+  <!-- Video sections will be injected here as a grid (no slider) -->
+  <div id="videoGrid" class="video-grid"></div>
+  <div class="footnote">
+    
   </div>
 </div>
 
 <script>
-  // ---------- GLOBAL STATE ----------
-  let videosArray = [];
+  (function(){
+    "use strict";
 
-  // ---------- VIDEO PLAYBACK: NO DIRECT LINK ACCESS ----------
-  function getYouTubeEmbedId(url) {
-    if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-    return (match && match[2].length === 11) ? match[2] : null;
-  }
-  
-  function getVimeoEmbedId(url) {
-    const vimeoRegex = /(?:vimeo\.com\/(?:video\/)?)(\d+)/;
-    const match = url.match(vimeoRegex);
-    return match ? match[1] : null;
-  }
+    // ---------- THEME TOGGLE (optional light/dark) ----------
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    // Check for saved preference
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+    });
 
-  // Generate player HTML without any direct link to the video source
-  function generatePlayerHTML(videoUrl, videoTitle = "Video") {
-    if (!videoUrl || videoUrl.trim() === "") {
-      return `<div class="player-error">
-                <span>⚠️ No video URL provided.</span>
-                <small>Please edit this video and add a valid YouTube, Vimeo, or direct MP4 link.</small>
-              </div>`;
-    }
-    
-    const youtubeId = getYouTubeEmbedId(videoUrl);
-    if (youtubeId) {
-      return `<iframe src="https://www.youtube.com/embed/${youtubeId}?autoplay=0&modestbranding=1&rel=0&showinfo=0&controls=1&enablejsapi=1" 
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" 
-        allowfullscreen frameborder="0" 
-        title="YouTube player"></iframe>`;
-    }
-    
-    const vimeoId = getVimeoEmbedId(videoUrl);
-    if (vimeoId) {
-      return `<iframe src="https://player.vimeo.com/video/${vimeoId}?badge=0&autopause=0&player_id=0&app_id=58479" 
-        allow="autoplay; fullscreen; picture-in-picture" 
-        allowfullscreen frameborder="0" 
-        title="Vimeo player"></iframe>`;
-    }
-    
-    // Direct video file: MP4/WebM. No fallback link provided to the user.
-    return `<video controls controlsList="nodownload" style="width:100%; height:100%;" preload="metadata">
-              <source src="${escapeHtmlAttr(videoUrl)}" type="video/mp4">
-              <source src="${escapeHtmlAttr(videoUrl)}" type="video/webm">
-              <source src="${escapeHtmlAttr(videoUrl)}" type="video/ogg">
-              Your browser does not support the video tag.
-            </video>`;
-  }
-  
-  function escapeHtmlAttr(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  // Attach video error handler but WITHOUT any direct link or "open directly" option
-  function attachVideoErrorHandler(container) {
-    const videoElem = container.querySelector('video');
-    if (videoElem) {
-      const handleError = () => {
-        if (!container.querySelector('.video-error-fallback')) {
-          const errorMsg = videoElem.error ? getVideoErrorMessage(videoElem.error.code) : 'Playback failed.';
-          const fallbackDiv = document.createElement('div');
-          fallbackDiv.className = 'player-error video-error-fallback';
-          fallbackDiv.style.position = 'absolute';
-          fallbackDiv.style.top = '0';
-          fallbackDiv.style.left = '0';
-          fallbackDiv.style.width = '100%';
-          fallbackDiv.style.height = '100%';
-          fallbackDiv.style.backgroundColor = '#0f0f17';
-          fallbackDiv.style.zIndex = '10';
-          fallbackDiv.style.display = 'flex';
-          fallbackDiv.style.flexDirection = 'column';
-          fallbackDiv.style.alignItems = 'center';
-          fallbackDiv.style.justifyContent = 'center';
-          fallbackDiv.style.gap = '12px';
-          fallbackDiv.style.padding = '1rem';
-          fallbackDiv.style.textAlign = 'center';
-          // NO direct link to video source — only retry option
-          fallbackDiv.innerHTML = `
-            <span>🎬 ${errorMsg}</span>
-            <small>Possible reasons: unsupported format, network issue, or broken link.</small>
-            <button id="retryVideoBtn" style="background:#4f46e5; border:none; padding:8px 20px; border-radius:40px; color:white; cursor:pointer; margin-top:8px; font-weight:500;">⟳ Retry Playback</button>
-            <small style="margin-top:8px; opacity:0.7;">Direct video links are not provided for security.</small>
-          `;
-          container.style.position = 'relative';
-          container.appendChild(fallbackDiv);
-          const retryBtn = fallbackDiv.querySelector('#retryVideoBtn');
-          if (retryBtn) {
-            retryBtn.addEventListener('click', () => {
-              videoElem.load();
-              fallbackDiv.remove();
-            });
-          }
-        }
-      };
-      videoElem.addEventListener('error', handleError, { once: false });
-      if (videoElem.networkState === 3 || videoElem.error) {
-        handleError();
-      }
-    }
-  }
-  
-  function getVideoErrorMessage(code) {
-    switch(code) {
-      case MediaError.MEDIA_ERR_ABORTED: return 'Video loading was aborted.';
-      case MediaError.MEDIA_ERR_NETWORK: return 'Network error while loading video.';
-      case MediaError.MEDIA_ERR_DECODE: return 'Video format not supported or corrupted.';
-      case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED: return 'Video URL not supported or invalid.';
-      default: return 'Cannot play this video.';
-    }
-  }
-
-  // localStorage helpers
-  function saveToLocalStorage() {
-    localStorage.setItem('videoGallery_play6', JSON.stringify(videosArray));
-  }
-
-  // Create example videos (safe, working samples)
-  function createExampleVideos() {
-    return [
+    // ---------- VIDEO DATA (YouTube URLs only, ID extraction built-in) ----------
+    // Each entry: youtubeUrl (full url), title (optional), bannerType ('pdf' or 'link'), 
+    // bannerText, actionUrl (pdf or external), optional bannerBg (image/gradient)
+    const videoLibrary = [
+      
       {
-        id: `demo-${Date.now()}-1`,
-        title: "Big Buck Bunny (Sample)",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-        thumbnail: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
-        description: "Open source short film — perfect quality test. Direct MP4 playback (no external link exposed).",
-        tags: ["sample", "animation", "4k"],
-        notesLink: "https://peach.blender.org/"
+        youtubeUrl: 'https://youtu.be/6hQ2sl_ARog',  // underwater / reef
+        title: 'Class 1',
+        bannerType: 'link',
+        bannerText: '',
+        actionUrl: 'https://drive.google.com/file/d/11CS9ht4gzckSMdETn2JrzXlPwL8gHnwN/view?usp=sharing',
+        bannerExtra: ''
       },
-      {
-        id: `demo-${Date.now()}-2`,
-        title: "Sintel Trailer",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-        thumbnail: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
-        description: "Epic fantasy short by Blender Foundation.",
-        tags: ["fantasy", "blender", "short film"],
-        notesLink: "https://www.sintel.org/"
+      
+     
+       {
+        youtubeUrl: 'https://youtu.be/nZ13QlCxWB4',  // underwater / reef
+        title: 'Class 2',
+        bannerType: 'link',
+        bannerText: '',
+        actionUrl: '',
+        bannerExtra: ''
       },
-      {
-        id: `demo-${Date.now()}-3`,
-        title: "Earth Timelapse (YouTube)",
-        url: "https://www.youtube.com/watch?v=zN9LZ3ojnxY",
-        thumbnail: "https://img.youtube.com/vi/zN9LZ3ojnxY/maxresdefault.jpg",
-        description: "Stunning earth timelapse from space. YouTube embed.",
-        tags: ["timelapse", "nature", "earth"],
-        notesLink: "https://earthengine.google.com/timelapse/"
+       {
+        youtubeUrl: 'https://youtu.be/9XDm-g-C5sk',  // underwater / reef
+        title: 'Class 3',
+        bannerType: 'link',
+        bannerText: '',
+        actionUrl: '',
+        bannerExtra: ''
       },
-      {
-        id: `demo-${Date.now()}-4`,
-        title: "For Bigger Blazes (Sample)",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-        thumbnail: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
-        description: "Vibrant short clip, perfect for testing video controls.",
-        tags: ["demo", "vibrant"],
-        notesLink: ""
+       {
+        youtubeUrl: 'https://youtu.be/BoXqj7Qkl68',  // underwater / reef
+        title: 'Class 4',
+        bannerType: 'link',
+        bannerText: '',
+        actionUrl: '',
+        bannerExtra: ''
       },
-      {
-        id: `demo-${Date.now()}-5`,
-        title: "What is Web Development?",
-        url: "https://www.youtube.com/watch?v=DHjqpvDnNGE",
-        thumbnail: "https://img.youtube.com/vi/DHjqpvDnNGE/mqdefault.jpg",
-        description: "Intro to web dev — great educational content with notes link.",
-        tags: ["tutorial", "webdev", "education"],
-        notesLink: "https://developer.mozilla.org/"
-      }
+       {
+        youtubeUrl: 'https://youtu.be/F1uDmU_3a0U',  // underwater / reef
+        title: 'Class 5',
+        bannerType: 'link',
+        bannerText: '',
+        actionUrl: '',
+        bannerExtra: ''
+      },
+       {
+        youtubeUrl: 'https://youtu.be/BUtts3SlNOA',  // underwater / reef
+        title: 'Class 6',
+        bannerType: 'link',
+        bannerText: '',
+        actionUrl: '',
+        bannerExtra: ''
+      },
+      
     ];
-  }
 
-  function loadInitialData() {
-    const stored = localStorage.getItem('videoGallery_play6');
-    if (stored) {
-      videosArray = JSON.parse(stored);
-      videosArray = videosArray.map(v => ({ 
-        ...v, 
-        tags: v.tags || [],
-        notesLink: v.notesLink || "",
-        url: v.url || "",
-        thumbnail: v.thumbnail || "./WhatsApp Image 2026-04-08 at 8.06.41 PM.jpeg"
-      }));
-      if (videosArray.length === 0) {
-        videosArray = createExampleVideos();
-        saveToLocalStorage();
+    // Helper: extract YouTube ID from various URL formats
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      // Patterns: youtu.be/ID, youtube.com/watch?v=ID, youtube.com/embed/ID, etc.
+      const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    // ---------- RENDER SECTIONS (grid) ----------
+    const gridContainer = document.getElementById('videoGrid');
+    
+    function buildVideoCard(videoData) {
+      const videoId = extractYouTubeId(videoData.youtubeUrl);
+      if (!videoId) {
+        console.warn('Invalid YouTube URL:', videoData.youtubeUrl);
+        return null;
       }
-    } else {
-      videosArray = createExampleVideos();
-      saveToLocalStorage();
-    }
-  }
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/[&<>]/g, function(m) {
-      if (m === '&') return '&amp;';
-      if (m === '<') return '&lt;';
-      if (m === '>') return '&gt;';
-      return m;
+      // Create card container
+      const card = document.createElement('div');
+      card.className = 'video-card';
+
+      // ----- Embedded YouTube player (lazy) -----
+      const playerWrapper = document.createElement('div');
+      playerWrapper.className = 'player-wrapper';
+      
+      const iframe = document.createElement('iframe');
+      // Set data-src for lazy loading, leave src empty until observed
+      iframe.setAttribute('data-src', `https://www.youtube.com/embed/${videoId}?autoplay=0&modestbranding=1&rel=0&showinfo=0&color=white&enablejsapi=1`);
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('loading', 'lazy');  // native lazy attribute as fallback
+      iframe.setAttribute('title', videoData.title || 'YouTube video');
+      // Initially no src (lazy load via IntersectionObserver)
+      iframe.src = ''; 
+      
+      playerWrapper.appendChild(iframe);
+      card.appendChild(playerWrapper);
+
+      // Optional title
+      if (videoData.title) {
+        const titleEl = document.createElement('div');
+        titleEl.className = 'video-title';
+        titleEl.textContent = videoData.title;
+        card.appendChild(titleEl);
+      }
+
+      // ----- BANNER AREA (required) with CTA -----
+      const banner = document.createElement('div');
+      banner.className = 'cta-banner';
+      
+      // Optional background image / extra style — we can add a subtle inline gradient if wanted
+      // but already defined in CSS. We'll add a small icon based on type.
+      const bannerContent = document.createElement('div');
+      bannerContent.className = 'banner-content';
+      
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'banner-icon';
+      iconSpan.textContent = videoData.bannerType === 'pdf' ? '📄' : '';
+      
+      const textSpan = document.createElement('span');
+      // Use bannerExtra if exists, else default
+      const extraText = videoData.bannerExtra || (videoData.bannerType === 'pdf' ? 'PDF resource' : '');
+      textSpan.textContent = `${extraText}   `;
+      
+      bannerContent.appendChild(iconSpan);
+      bannerContent.appendChild(textSpan);
+      
+      // CTA Button
+      const ctaLink = document.createElement('a');
+      ctaLink.className = 'cta-btn';
+      ctaLink.textContent = videoData.bannerText || (videoData.bannerType === 'pdf' ? '📄 View PDF' : 'View Class Notes');
+      ctaLink.href = videoData.actionUrl || '#';
+      ctaLink.target = '_blank';
+      ctaLink.rel = 'noopener noreferrer';
+      
+      // For PDF, we can also hint but link works
+      banner.appendChild(bannerContent);
+      banner.appendChild(ctaLink);
+      
+      // Optional: add a subtle background image via inline style if needed? 
+      // We keep CSS gradient. Can be enhanced.
+      
+      card.appendChild(banner);
+      
+      // Store iframe reference for lazy loading
+      card.dataset.videoId = videoId;
+      card.iframeElement = iframe;
+      
+      return card;
+    }
+
+    // Render all cards into grid
+    videoLibrary.forEach(item => {
+      const card = buildVideoCard(item);
+      if (card) {
+        gridContainer.appendChild(card);
+      }
     });
-  }
 
-  function renderVideos() {
-    const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
-    const grid = document.getElementById('videosGrid');
-    if (!grid) return;
+    // ---------- LAZY LOAD YOUTUBE IFRAMES (Intersection Observer) ----------
+    const iframesToLoad = [];
+    const cards = document.querySelectorAll('.video-card');
+    
+    cards.forEach(card => {
+      const iframe = card.querySelector('iframe');
+      if (iframe && iframe.dataset.src) {
+        iframesToLoad.push({ card, iframe, dataSrc: iframe.dataset.src });
+      }
+    });
 
-    let filtered = [...videosArray];
-    if (searchTerm) {
-      filtered = filtered.filter(video => {
-        const titleMatch = video.title.toLowerCase().includes(searchTerm);
-        const descMatch = video.description.toLowerCase().includes(searchTerm);
-        const tagsMatch = video.tags && video.tags.some(tag => tag.toLowerCase().includes(searchTerm));
-        return titleMatch || descMatch || tagsMatch;
-      });
-    }
-
-    if (filtered.length === 0) {
-      grid.innerHTML = `<div class="empty-state">
-                          <h3>🎬 No videos found</h3>
-                          <p>Adjust your search or add a new video ✨</p>
-                        </div>`;
-      return;
-    }
-
-    grid.innerHTML = filtered.map(video => {
-      const notesLinkAttr = video.notesLink && video.notesLink.trim() !== "" ? video.notesLink : "#";
-      const tagSpans = video.tags && video.tags.length 
-        ? video.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')
-        : '<span class="tag">media</span>';
-      return `
-      <div class="video-card" data-id="${video.id}">
-        <div class="thumbnail-wrapper">
-          <img class="thumbnail-img" src="${escapeHtml(video.thumbnail)}" alt="${escapeHtml(video.title)}" loading="lazy" onerror="this.src='https://picsum.photos/id/100/300/200'">
-          <div class="play-overlay play-trigger" data-id="${video.id}">
-            <div class="play-icon">▶</div>
-          </div>
-        </div>
-        <div class="card-content">
-          <div class="card-title">${escapeHtml(video.title)}</div>
-          <div class="card-desc">${escapeHtml(video.description)}</div>
-          <div class="tag-group">
-            ${tagSpans}
-          </div>
-          <div class="card-actions">
-            <button class="action-btn notes-btn" data-id="${video.id}" data-action="notes" data-notes-url="${escapeHtmlAttr(notesLinkAttr)}">📘 View Notes</button>
-            <button class="action-btn edit-btn" data-id="${video.id}" data-action="edit">✏️ Edit</button>
-            <button class="action-btn delete-btn" data-id="${video.id}" data-action="delete">🗑️ Delete</button>
-          </div>
-        </div>
-      </div>
-    `}).join('');
-
-    // attach listeners
-    document.querySelectorAll('.video-card').forEach(card => {
-      const videoId = card.getAttribute('data-id');
-      card.addEventListener('click', (e) => {
-        const targetBtn = e.target.closest('.action-btn');
-        if (targetBtn) return;
-        const video = videosArray.find(v => v.id === videoId);
-        if (video) openPlayerModal(video);
-      });
-      const playOverlay = card.querySelector('.play-trigger');
-      if (playOverlay) {
-        playOverlay.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const video = videosArray.find(v => v.id === videoId);
-          if (video) openPlayerModal(video);
+    if (iframesToLoad.length > 0) {
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const targetCard = entry.target;
+            const iframe = targetCard.querySelector('iframe');
+            if (iframe && iframe.dataset.src) {
+              // Set src to trigger loading
+              iframe.src = iframe.dataset.src;
+              // Remove data-src to avoid reset
+              iframe.removeAttribute('data-src');
+            }
+            // Stop observing this card
+            obs.unobserve(targetCard);
+          }
         });
-      }
-    });
-
-    document.querySelectorAll('.edit-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute('data-id');
-        const video = videosArray.find(v => v.id === id);
-        if (video) openEditModal(video);
+      }, { 
+        rootMargin: '200px 0px',  // start loading a bit before they appear
+        threshold: 0.01 
       });
-    });
-    document.querySelectorAll('.delete-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute('data-id');
-        if (confirm('Delete this video permanently?')) {
-          videosArray = videosArray.filter(v => v.id !== id);
-          saveToLocalStorage();
-          renderVideos();
-          showToast('🗑️ Video deleted', '#ff8a7a');
-        }
-      });
-    });
-    document.querySelectorAll('.notes-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const notesUrl = btn.getAttribute('data-notes-url');
-        if (!notesUrl || notesUrl === "#") {
-          showToast('⚠️ No notes link provided. Edit and add a custom link.', '#ffaa66');
-          return;
-        }
-        window.open(notesUrl, '_blank');
-      });
-    });
-  }
 
-  // Modal logic: add / edit
-  const formModal = document.getElementById('formModal');
-  const videoForm = document.getElementById('videoForm');
-  const formModalTitle = document.getElementById('formModalTitle');
-  const closeFormBtn = document.getElementById('closeFormModalBtn');
-  const openAddBtn = document.getElementById('openAddModalBtn');
-
-  function resetForm() {
-    document.getElementById('videoId').value = '';
-    document.getElementById('videoTitle').value = '';
-    document.getElementById('videoUrl').value = '';
-    document.getElementById('thumbnailUrl').value = '';
-    document.getElementById('videoDesc').value = '';
-    document.getElementById('notesLink').value = '';
-    document.getElementById('videoTags').value = '';
-  }
-
-  function openEditModal(video) {
-    document.getElementById('videoId').value = video.id;
-    document.getElementById('videoTitle').value = video.title;
-    document.getElementById('videoUrl').value = video.url || '';
-    document.getElementById('thumbnailUrl').value = video.thumbnail;
-    document.getElementById('videoDesc').value = video.description;
-    document.getElementById('notesLink').value = video.notesLink || '';
-    document.getElementById('videoTags').value = (video.tags || []).join(', ');
-    formModalTitle.innerText = '✏️ Edit Video';
-    formModal.classList.add('active');
-  }
-
-  function openAddModal() {
-    resetForm();
-    formModalTitle.innerText = '🎬 Add New Video';
-    formModal.classList.add('active');
-  }
-
-  function closeFormModal() {
-    formModal.classList.remove('active');
-    resetForm();
-  }
-
-  videoForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const idField = document.getElementById('videoId').value;
-    const title = document.getElementById('videoTitle').value.trim();
-    const url = document.getElementById('videoUrl').value.trim();
-    const thumbnail = document.getElementById('thumbnailUrl').value.trim();
-    const description = document.getElementById('videoDesc').value.trim();
-    const notesLink = document.getElementById('notesLink').value.trim();
-    const tagsRaw = document.getElementById('videoTags').value.trim();
-    const tagsArray = tagsRaw ? tagsRaw.split(',').map(t => t.trim().toLowerCase()).filter(t => t) : [];
-
-    if (!title || !url || !thumbnail || !description) {
-      showToast('❌ All fields (title, URL, thumbnail, description) are required!', '#ffaa88');
-      return;
+      cards.forEach(card => observer.observe(card));
     }
 
-    if (idField) {
-      const index = videosArray.findIndex(v => v.id === idField);
-      if (index !== -1) {
-        videosArray[index] = { ...videosArray[index], title, url, thumbnail, description, notesLink, tags: tagsArray };
-        showToast('✏️ Video updated successfully!', '#8bcbff');
-      }
-    } else {
-      const newId = Date.now() + '-' + Math.random().toString(36).substr(2, 8);
-      videosArray.push({ id: newId, title, url, thumbnail, description, notesLink, tags: tagsArray });
-      showToast('✅ New video added!', '#a0e7a0');
-    }
-    saveToLocalStorage();
-    renderVideos();
-    closeFormModal();
-  });
-
-  openAddBtn.addEventListener('click', openAddModal);
-  closeFormBtn.addEventListener('click', closeFormModal);
-  window.addEventListener('click', (e) => {
-    if (e.target === formModal) closeFormModal();
-    if (e.target === playerModal) closePlayerModal();
-  });
-
-  // Player Modal with secure handling (no direct link)
-  const playerModal = document.getElementById('playerModal');
-  const playerContainer = document.getElementById('playerContainer');
-  const closePlayerBtn = document.getElementById('closePlayerBtn');
-  const playerModalTitleSpan = document.getElementById('playerModalTitle');
-
-  function openPlayerModal(video) {
-    if (!video.url || video.url.trim() === '') {
-      showToast('⚠️ This video has no URL. Please edit and add a valid video link.', '#ffaa66');
-      return;
-    }
-    playerModalTitleSpan.innerText = video.title || 'Now Playing';
-    const playerHTML = generatePlayerHTML(video.url, video.title);
-    playerContainer.innerHTML = playerHTML;
-    playerModal.classList.add('active');
+    // Edge case: if any iframe hasn't loaded after 2 seconds (maybe already visible), force load
     setTimeout(() => {
-      attachVideoErrorHandler(playerContainer);
-    }, 50);
-  }
+      document.querySelectorAll('.video-card iframe[data-src]').forEach(iframe => {
+        const rect = iframe.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 300 && rect.bottom > -300) {
+          iframe.src = iframe.dataset.src;
+          iframe.removeAttribute('data-src');
+        }
+      });
+    }, 800);
 
-  function closePlayerModal() {
-    playerModal.classList.remove('active');
-    playerContainer.innerHTML = '';
-  }
+    // Also for any card that might be missed, we can attach a scroll listener (once)
+    // But IntersectionObserver is enough.
 
-  closePlayerBtn.addEventListener('click', closePlayerModal);
+    // Bonus: small enhancement – ensure CTA hover works smooth
+    // all set.
 
-  // Toast
-  let toastTimeout = null;
-  function showToast(message, borderColor = '#9F7AEA') {
-    let existingToast = document.querySelector('.toast-message');
-    if (existingToast) existingToast.remove();
-    const toast = document.createElement('div');
-    toast.className = 'toast-message';
-    toast.innerText = message;
-    toast.style.borderLeftColor = borderColor;
-    document.body.appendChild(toast);
-    if (toastTimeout) clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-      if (toast) toast.remove();
-    }, 2800);
-  }
+    // Add a tiny extra: for demonstration, the banner background could be slightly varied per card?
+    // Not required, but we can set a custom property.
+    // (optional) We'll keep as is — clean and modern.
 
-  // Search listener
-  const searchInput = document.getElementById('searchInput');
-  searchInput.addEventListener('input', () => renderVideos());
+    // Additional: Ensure banner "View PDF" or "Visit Destination" opens in new tab.
+    // Already implemented.
 
-  // Initialize
-  function init() {
-    loadInitialData();
-    renderVideos();
-  }
-  init();
+    console.log('✅ Video stock library ready — sections, no slider, lazy YouTube, banner CTA.');
+  })();
 </script>
+
+<!-- small extra style for better banner image optional (we can use an additional class if needed) -->
+<style>
+  /* fine tune banner extra hover */
+  .cta-banner {
+    backdrop-filter: blur(2px);
+  }
+  body.dark .cta-banner {
+    backdrop-filter: blur(4px);
+  }
+  /* make iframe background while loading */
+  .player-wrapper {
+    background: #0b1324;
+  }
+  body.dark .player-wrapper {
+    background: #020617;
+  }
+  /* smooth transition for card */
+  .video-card {
+    transition: all 0.25s;
+  }
+  /* ensure banner CTA has pointer */
+  .cta-btn {
+    cursor: pointer;
+  }
+  /* optional badge for banner */
+  .banner-content span:last-child {
+    font-weight: 500;
+  }
+</style>
 </body>
 </html>
